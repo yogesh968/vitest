@@ -594,6 +594,20 @@ describe('.toStrictEqual()', () => {
     expect([, , , 1, , ,]).not.toStrictEqual([, , , 1, undefined, ,])
   })
 
+  it('treats symbol keys with undefined values like string ones', () => {
+    const symbol = Symbol('symbol')
+
+    expect({ [symbol]: undefined }).toEqual({})
+    expect({}).toEqual({ [symbol]: undefined })
+    expect({ [symbol]: undefined, a: undefined }).toEqual({})
+
+    expect({ [symbol]: undefined }).not.toStrictEqual({})
+    expect({ [symbol]: undefined }).toStrictEqual({ [symbol]: undefined })
+
+    expect({ [symbol]: 1 }).not.toEqual({})
+    expect({ [symbol]: 1 }).not.toEqual({ [symbol]: undefined })
+  })
+
   it('passes when comparing same type', () => {
     expect({
       test: new TestClassA(1, 2),
