@@ -135,6 +135,23 @@ describe('stubbing envs', () => {
     expect(import.meta.env.MY_TEST_ENV).toBe('true')
   })
 
+  it('stubs to undefined after the test replaced process.env', () => {
+    const originalEnv = process.env
+    try {
+      process.env = { ...originalEnv }
+      vi.stubEnv('VITE_TEST_UPDATE_ENV', 'production')
+      expect(process.env.VITE_TEST_UPDATE_ENV).toBe('production')
+
+      vi.stubEnv('VITE_TEST_UPDATE_ENV', undefined)
+      expect(process.env.VITE_TEST_UPDATE_ENV).toBeUndefined()
+      expect(import.meta.env.VITE_TEST_UPDATE_ENV).toBeUndefined()
+      expect('VITE_TEST_UPDATE_ENV' in import.meta.env).toBe(false)
+    }
+    finally {
+      process.env = originalEnv
+    }
+  })
+
   it('stubs to undefined and restores env', () => {
     vi.stubEnv('VITE_TEST_UPDATE_ENV', undefined)
     expect(import.meta.env.VITE_TEST_UPDATE_ENV).toBeUndefined()

@@ -36,6 +36,17 @@ function createImportMetaEnvProxy(): MetaEnv {
       }
       return true
     },
+    // `process.env` is only the initial target: a test can replace it, and the
+    // traps have to keep pointing at the live object like `get`/`set` do
+    has(_, key) {
+      return typeof key === 'string' && key in process.env
+    },
+    deleteProperty(_, key) {
+      if (typeof key === 'string') {
+        delete process.env[key]
+      }
+      return true
+    },
   }) as MetaEnv
 }
 
